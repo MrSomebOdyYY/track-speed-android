@@ -84,8 +84,10 @@ public class Main extends Activity {
     public void onBackPressed(){if(drawer.getVisibility()==View.VISIBLE)closeDrawer();else if(reviewing && active){reviewing=false;seen=-1;sync();}else super.onBackPressed();}
     void select(int c){channel=c;legend.setText(c==2?"GPS 轨迹 · 北向上":c==1?"纵向 G（绿） · 横向 G（橙）":reference==null?"速度 / 时间   km/h":"本次（绿） · 对比记录（橙）   km/h");chart.invalidate();}
     void refresh(){
-        double peak=session.peakSpeed();
-        figures.setText("本次最高速度   "+num(peak,1)+" km/h");
+        session.updateDashboard();
+        figures.setText("0–100 最快  "+duration(session.zeroToHundred.best)
+                +"     0–200  "+duration(session.zeroToTwoHundred.best)
+                +"\n距离 "+num(session.meters,0)+" m    ·    最高 "+num(session.peak,1)+" km/h");
         action.setText(active?"结束测试":"开始测试");action.setEnabled(!pending);action.setTextColor(0xff102421);
         action.setBackgroundTintList(android.content.res.ColorStateList.valueOf(active?0xffffb280:mint));select(channel);
     }

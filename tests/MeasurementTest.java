@@ -7,7 +7,38 @@ public class MeasurementTest {
         if (!ok) throw new AssertionError(what);
     }
 
+    static void checkRepeatedStarts() {
+        Analysis.Interval live = new Analysis.Interval(0, 100);
+        ArrayList<double[]> rows = new ArrayList<>();
+        double meters = 0;
+        rows.add(new double[]{0, 0});
+        int[] attempts = {8, 10, 6};
+        int[] expected = {8, 8, 6};
+        for (int run = 0; run < attempts.length; run++) {
+            for (int second = 0; second <= attempts[run]; second++) {
+                double[] prev = rows.get(rows.size() - 1);
+                double[] row = {prev[0] + 1, 100.0 * second / attempts[run]};
+                rows.add(row);
+                live.add(prev, row, meters);
+                meters += Analysis.segmentDistance(prev[1], row[1], 1, 1);
+                if (second < attempts[run]) {
+                    check(run == 0 ? live.best == null : live.best[0] == expected[run-1],
+                          "incomplete attempts must leave the best unchanged");
+                }
+            }
+            check(live.best[0] == expected[run], "fastest completed standing start");
+            check(new Analysis(rows).interval(0, 100)[0] == live.best[0], "history matches dashboard");
+        }
+        double[] stopped = {40, 0}, launch = {41, 30}, stale = {46, 105};
+        Analysis.Interval interrupted = new Analysis.Interval(0, 100);
+        interrupted.add(stopped, launch, 0);
+        interrupted.add(launch, stale, 0);
+        check(interrupted.best == null, "lost GPS invalidates the current attempt");
+        check(new Analysis.Interval(0, 100).best == null, "new session starts empty");
+    }
+
     public static void main(String[] args) {
+        checkRepeatedStarts();
         Alerts alerts = new Alerts();
         double[] speeds = {38, 50, 51, 49, 50, 45, 50, 98, 101, 200, 199, 201, 190, 200};
         int[] expected = {0, 1, 0, 0, 0, 0, 1, 0, 2, 4, 0, 0, 0, 4};

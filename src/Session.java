@@ -10,14 +10,24 @@ final class Session {
     double from=60,to=120,customMeters=1000;
     final ArrayList<double[]> gps=new ArrayList<>(), imu=new ArrayList<>();
     double maxForward,minForward,maxSide;
+    final Analysis.Interval zeroToHundred = new Analysis.Interval(0, 100);
+    final Analysis.Interval zeroToTwoHundred = new Analysis.Interval(0, 200);
     private int counted;
-    private double peak=Double.NaN;
-    double peakSpeed(){
-        while(counted<gps.size()){
-            double speed=gps.get(counted++)[1];
-            if(Double.isFinite(speed) && (!Double.isFinite(peak)||speed>peak))peak=speed;
+    double peak = Double.NaN, meters;
+
+    void updateDashboard() {
+        while (counted < gps.size()) {
+            double[] current = gps.get(counted);
+            if (counted > 0) {
+                double[] previous = gps.get(counted - 1);
+                zeroToHundred.add(previous, current, meters);
+                zeroToTwoHundred.add(previous, current, meters);
+                double dt = current[0] - previous[0];
+                if (Analysis.validGap(dt)) meters += Analysis.segmentDistance(previous[1], current[1], dt, 1);
+            }
+            if (Double.isFinite(current[1]) && (!Double.isFinite(peak) || current[1] > peak)) peak = current[1];
+            counted++;
         }
-        return peak;
     }
     void motion(double t,double f,double r){
         imu.add(new double[]{t,f,r});
