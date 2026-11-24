@@ -1,0 +1,9 @@
+build/
+build-app.sh
+*.apk
+*.idsig
+*.jks
+*.p12
+*.keystore
+local.properties
+.DS_Store

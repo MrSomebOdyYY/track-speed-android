@@ -1,0 +1,42 @@
+# 加速计时 · Track Speed
+
+我的 Android 车辆加速度测试 App，使用 **Codex** 开发，实测手机是我的 **华为 Mate 60 Pro+（HUAWEI Mate 60 Pro+）**。固定好手机后，一次测试可以记录多次起步、停车和再加速。测速、绘图和中文数字播报都可以离线工作，无需 Google 服务。
+
+![加速计时的仪表盘图标](图标预览.png)
+
+## 在手机上使用
+
+从 [GitHub Releases](https://github.com/MrSomebOdyYY/track-speed-android/releases/latest) 下载 APK。将手机竖直固定在支架上，屏幕朝车尾，在封闭场地停车时点 **开始测试** 并允许精确定位。测试过程中可以切换应用；回到主界面点 **结束测试**，或使用持续记录通知里的结束按钮保存。
+
+- 仪表盘显示实时 GPS 速度、纵向和横向 G 值，以及从本次开始以来的最高时速。
+- 速度上穿 50、100、200 km/h 时分别只读“五十”“一百”“二百”。降到相应门槛以下 5 km/h 后，再次上穿会重新播报。一次 GPS 跳变跨过多个门槛时按顺序播报。
+- 达到设定距离、达到 200 km/h 或停车后，记录会继续。GPS 中断期间的距离留空；恢复后继续同一次测试。
+- 从左侧滑开菜单，或点左上角的菜单按钮，进入 **历史记录与对比**、**成绩与导出** 或 **测试设置**。开始和结束共用底部的大按钮。
+- 成绩页提供 0–100 km/h、0–60 mph、80–120 km/h、100–200 km/h、制动、定距分段、尾速和自定义区间。可查看速度曲线、G 值、相对轨迹，对比历史速度曲线，或导出带时间戳的 GPS 和惯性传感器 CSV。
+
+## 蓝牙与录屏
+
+在 **测试设置 → 试听数字播报** 里可分别点 50、100、200。刚播完时会显示实际媒体输出和音量。默认跟随系统媒体路由；使用车载蓝牙时可停车试听，或勾选“优先用手机扬声器播报”后保存。应用允许系统录制内部媒体音频。使用系统录屏时请启用设备声音。
+
+## 如何测量
+
+速度来自手机定位芯片提供的速度读数，距离通过相邻速度样本积分估算。分段用时采用线性插值，零百计时需要有效的静止样本和后续起步。大于 2.5 秒的定位间隔会打断分段计算。实际精度受 GPS 更新频率、信号与安装角度影响。轨迹以本次起点为原点。测试记录保存在手机的应用目录，CSV 由用户选择导出位置。
+
+## 从源码构建
+
+需要 Bash、zip、JDK 和 Android SDK Platform 34、Build-Tools 34.0.0。设置 `ANDROID_HOME` 后运行以下命令。脚本支持通过 `JAVAC` 指定独立的 JDK 8 编译器，通过 `ANDROID_PLATFORM_JAR`、`ANDROID_BUILD_TOOLS` 指定 SDK 位置。
+
+```bash
+./build.sh
+adb install build/TrackSpeed.apk
+```
+
+默认构建使用本地生成的开发签名。要覆盖安装 GitHub 发行版，请下载相同发布签名的新版 APK。自行发布时，可通过环境变量设置 `SIGN_KEYSTORE`、`SIGN_ALIAS`、`SIGN_STORE_PASS`，以及可选的 `SIGN_KEY_PASS`。
+
+运行分段计时、断点距离和门槛播报测试：
+
+```bash
+mkdir -p build/tests
+javac -d build/tests src/Analysis.java src/Alerts.java tests/MeasurementTest.java
+java -cp build/tests local.track.speed.MeasurementTest
+```
