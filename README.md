@@ -1,8 +1,13 @@
 # 加速计时 · Track Speed
 
-我的 Android 车辆加速度测试 App，使用 **Codex** 开发，实测手机是我的 **华为 Mate 60 Pro+（HUAWEI Mate 60 Pro+）**。固定好手机后，一次测试可以记录多次起步、停车和再加速。测速、绘图和中文数字播报都可以离线工作，无需 Google 服务。
+Track Speed is an offline Android GPS timer I built with Codex and tested on a Huawei Mate 60 Pro+. Timing tests cover repeated starts and GPS signal gaps over 2.5 seconds.
 
-![加速计时的仪表盘图标](图标预览.png)
+<img src="docs/track-speed.webp" alt="Simulated speed curve on a Huawei Mate 60 Pro+" width="190"> <img src="docs/track-g.webp" alt="Simulated longitudinal and lateral G-force readings" width="190">
+
+**Simulated data · 模拟示例，非实测**  
+[Watch the 13-second phone demo](https://mrsomebodyyy.github.io/nick-yan-it-resume/assets/evidence/track-speed.mp4) · [Build, run and test](#build-run-test) · [Timing tests](tests/MeasurementTest.java)
+
+我的 Android 车辆加速度测试 App，使用 **Codex** 开发，实测手机是我的 **华为 Mate 60 Pro+（HUAWEI Mate 60 Pro+）**。固定好手机后，一次测试可以记录多次起步、停车和再加速。测速、绘图和中文数字播报都可以离线工作，无需 Google 服务。
 
 ## 在手机上使用
 
@@ -22,7 +27,11 @@
 
 速度来自手机定位芯片提供的速度读数，距离通过相邻速度样本积分估算。分段用时采用线性插值，零百计时需要有效的静止样本和后续起步。大于 2.5 秒的定位间隔会打断分段计算。实际精度受 GPS 更新频率、信号与安装角度影响。轨迹以本次起点为原点。测试记录保存在手机的应用目录，CSV 由用户选择导出位置。
 
-## 从源码构建
+<a id="build-run-test"></a>
+
+## 从源码构建与测试
+
+Build with Bash, JDK, zip, Android SDK Platform 34 and Build-Tools 34.0.0. Set ANDROID_HOME first. You can run the JVM tests below with a JDK alone.
 
 需要 Bash、zip、JDK 和 Android SDK Platform 34、Build-Tools 34.0.0。设置 `ANDROID_HOME` 后运行以下命令。脚本支持通过 `JAVAC` 指定独立的 JDK 8 编译器，通过 `ANDROID_PLATFORM_JAR`、`ANDROID_BUILD_TOOLS` 指定 SDK 位置。
 
@@ -32,6 +41,8 @@ adb install build/TrackSpeed.apk
 ```
 
 默认构建使用本地生成的开发签名。要覆盖安装 GitHub 发行版，请下载相同发布签名的新版 APK。自行发布时，可通过环境变量设置 `SIGN_KEYSTORE`、`SIGN_ALIAS`、`SIGN_STORE_PASS`，以及可选的 `SIGN_KEY_PASS`。
+
+### Run the tests
 
 运行分段计时、断点距离和门槛播报测试：
 
