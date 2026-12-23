@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chart_live">Live</string>
+    <string name="chart_peak">Peak</string>
+    <string name="chart_no_g">No G-force data yet</string>
+    <string name="chart_wait">Waiting for movement</string>
+    <string name="chart_no_route">No route yet</string>
+    <string name="chart_north">"North ↑    Start ●"</string>
+    <string name="rec_wait">Waiting for GPS outdoors</string>
+    <string name="rec_disabled">Location off · Waiting to resume</string>
+    <string name="rec_channel">Speed recording</string>
+    <string name="rec_title">Track Speed · Recording</string>
+    <string name="rec_body">Tap to return to the dashboard or stop to save this run.</string>
+    <string name="rec_stop">Stop and save</string>
+    <string name="cue_interrupted">Another app took audio focus</string>
+    <string name="cue_failed">Voice alert failed</string>
+    <string name="cue_system">System output</string>
+    <string name="cue_volume">Media volume</string>
+    <string name="cue_no_focus">No audio focus</string>
+    <string name="cue_speaker">Phone speaker</string>
+    <string name="cue_bluetooth">Bluetooth</string>
+    <string name="cue_wired">Wired headphones</string>
+    <string name="cue_usb">USB audio</string>
+    <string name="cue_device">Audio device</string>
+</resources>

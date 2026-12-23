@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chart_live">实时</string>
+    <string name="chart_peak">峰值</string>
+    <string name="chart_no_g">暂无 G 值采样</string>
+    <string name="chart_wait">等待起步</string>
+    <string name="chart_no_route">暂无轨迹</string>
+    <string name="chart_north">"北 ↑    起点 ●"</string>
+    <string name="rec_wait">等待室外 GPS 定位</string>
+    <string name="rec_disabled">定位关闭 · 等待恢复</string>
+    <string name="rec_channel">持续测速</string>
+    <string name="rec_title">加速计时 · 记录中</string>
+    <string name="rec_body">点此返回仪表，或点结束保存本次记录</string>
+    <string name="rec_stop">结束并保存</string>
+    <string name="cue_interrupted">音频焦点已被其他应用接管</string>
+    <string name="cue_failed">播报失败</string>
+    <string name="cue_system">系统输出</string>
+    <string name="cue_volume">媒体音量</string>
+    <string name="cue_no_focus">未获音频焦点</string>
+    <string name="cue_speaker">手机扬声器</string>
+    <string name="cue_bluetooth">蓝牙</string>
+    <string name="cue_wired">有线耳机</string>
+    <string name="cue_usb">USB 音频</string>
+    <string name="cue_device">音频设备</string>
+</resources>

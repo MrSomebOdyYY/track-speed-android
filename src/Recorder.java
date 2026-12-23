@@ -19,7 +19,9 @@ public class Recorder extends Service implements LocationListener {
     LocationManager gps; Motion motion; Voice sound; Location origin,previous;
     long startNs,lastFix; double lastImu=-1,forward,right,velocity=Double.NaN;
     boolean recording,hasMotion;
-    String quality="等待室外 GPS 定位",lastCue="";
+    Context ui;
+    int qualityMessage=R.string.rec_wait;
+    String quality="",lastCue="";
     PowerManager.WakeLock wake;
     Journal journal;
     SharedPreferences prefs;
@@ -27,15 +29,24 @@ public class Recorder extends Service implements LocationListener {
     public void onCreate(){super.onCreate();
         prefs=getSharedPreferences("Main",MODE_PRIVATE);
         gps=(LocationManager)getSystemService(LOCATION_SERVICE);motion=new Motion((SensorManager)getSystemService(SENSOR_SERVICE),this::imu);
-        sound=new Voice(this,msg->{lastCue=msg;session.audio=msg;Log.i("TrackVoice",msg);});
-        ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel(CHANNEL,"持续测速",NotificationManager.IMPORTANCE_LOW));
+        refreshLanguage();
+        sound=new Voice(ui,msg->{lastCue=msg;session.audio=msg;Log.i("TrackVoice",msg);});
+    }
+    void refreshLanguage(){
+        ui=Lang.context(this);
+        if(qualityMessage!=0)quality=ui.getString(qualityMessage);
+        if(sound!=null)sound.context=ui;
+        lastCue=Voice.localized(ui,lastCue);
+        NotificationManager notifications=(NotificationManager)getSystemService(NOTIFICATION_SERVICE);
+        notifications.createNotificationChannel(new NotificationChannel(CHANNEL,ui.getString(R.string.rec_channel),NotificationManager.IMPORTANCE_LOW));
+        if(recording)notifications.notify(ID,notification());
     }
     Notification notification(){
         PendingIntent open=PendingIntent.getActivity(this,1,new Intent(this,Main.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop=PendingIntent.getService(this,2,new Intent(this,Recorder.class).setAction(END),PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this,CHANNEL).setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentTitle("加速计时 · 记录中")
-                .setContentText("点此返回仪表，或点结束保存本次记录").setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open)
-                .addAction(android.R.drawable.ic_media_pause,"结束并保存",stop).build();
+        return new Notification.Builder(ui,CHANNEL).setSmallIcon(android.R.drawable.ic_menu_mylocation).setContentTitle(ui.getString(R.string.rec_title))
+                .setContentText(ui.getString(R.string.rec_body)).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open)
+                .addAction(android.R.drawable.ic_media_pause,ui.getString(R.string.rec_stop),stop).build();
     }
     public int onStartCommand(Intent i,int flags,int id){
         if(i!=null && END.equals(i.getAction())){finish();return START_NOT_STICKY;}
@@ -67,6 +78,7 @@ public class Recorder extends Service implements LocationListener {
         double[] row={t,v,d*Math.sin(bearing),d*Math.cos(bearing),l.hasAltitude()?l.getAltitude():Double.NaN,l.getAccuracy()};
         session.gps.add(row);journal.append(1,row);
         double dt=previous==null?0:(l.getElapsedRealtimeNanos()-previous.getElapsedRealtimeNanos())/1e9;
+        qualityMessage=0;
         quality="GPS ±"+Main.num(l.getAccuracy(),0)+" m"+(dt>0&&dt<=2.5?"    "+Main.num(1/dt,1)+" Hz    "+Main.num((v/3.6-previous.getSpeed())/dt,2)+" m/s²":"");
         velocity=v;lastFix=SystemClock.elapsedRealtime();previous=l;
         int cues=alerts.sample(v);
@@ -87,6 +99,6 @@ public class Recorder extends Service implements LocationListener {
         recording=false;if(running==this)running=null;
         if(wake!=null&&wake.isHeld())wake.release();gps.removeUpdates(this);motion.stop();sound.close();if(journal!=null)journal.close();super.onDestroy();
     }
-    public void onProviderDisabled(String p){quality="定位关闭 · 等待恢复";velocity=Double.NaN;}
+    public void onProviderDisabled(String p){qualityMessage=R.string.rec_disabled;quality=ui.getString(qualityMessage);velocity=Double.NaN;}
     public void onProviderEnabled(String p){}public void onStatusChanged(String p,int s,Bundle b){}
 }

@@ -2,19 +2,28 @@
 
 Track Speed is an offline Android GPS timer I built with Codex and tested on a Huawei Mate 60 Pro+. Timing tests cover repeated starts and GPS signal gaps over 2.5 seconds.
 
-<img src="docs/track-speed.webp" alt="Simulated speed curve on a Huawei Mate 60 Pro+" width="190"> <img src="docs/track-g.webp" alt="Simulated longitudinal and lateral G-force readings" width="190">
+In version 3.2.0, tap **中文** or **English** at the top right to switch the interface and offline speed announcements. The app remembers your choice. To try it without location access, open **☰ → History & compare → View demo**.
 
-**Simulated data · 模拟示例，非实测**  
-[Watch the 13-second phone demo](https://mrsomebodyyy.github.io/nick-yan-it-resume/assets/evidence/track-speed.mp4) · [Build, run and test](#build-run-test) · [Timing tests](tests/MeasurementTest.java)
+[Download the signed APK for Android 8.0+](https://github.com/MrSomebOdyYY/track-speed-android/releases/download/v3.2.0/TrackSpeed.apk) · [Build, run and test](#build-run-test) · [Timing tests](tests/MeasurementTest.java)
 
-我的 Android 车辆加速度测试 App，使用 **Codex** 开发，实测手机是我的 **华为 Mate 60 Pro+（HUAWEI Mate 60 Pro+）**。固定好手机后，一次测试可以记录多次起步、停车和再加速。测速、绘图和中文数字播报都可以离线工作，无需 Google 服务。
+<img src="docs/track-speed-en.webp" alt="Simulated speed curve on a Huawei Mate 60 Pro+" width="190"> <img src="docs/track-g-en.webp" alt="Simulated longitudinal and lateral G-force readings" width="190">
+
+**Simulated data · 模拟示例，非实测**
+
+[13-second demo in English](https://mrsomebodyyy.github.io/nick-yan-it-resume/assets/evidence/track-speed-en.mp4) · [中文录屏](https://mrsomebodyyy.github.io/nick-yan-it-resume/assets/evidence/track-speed.mp4)
+
+我的 Android 车辆加速度测试 App，使用 **Codex** 开发，实测手机是我的 **华为 Mate 60 Pro+（HUAWEI Mate 60 Pro+）**。固定好手机后，一次测试可以记录多次起步、停车和再加速。测速、绘图和中英文数字播报都可以离线工作，无需 Google 服务。
+
+3.2.0 版可以点右上角的 **English** 或 **中文** 切换界面和播报语言，下次打开时会保留选择。点 **☰ → 历史记录与对比 → 查看示例** 即可查看模拟图表，无需定位权限。
+
+<img src="docs/track-speed.webp" alt="华为手机上的模拟速度曲线" width="190"> <img src="docs/track-g.webp" alt="模拟纵向和横向 G 值" width="190">
 
 ## 在手机上使用
 
 从 [GitHub Releases](https://github.com/MrSomebOdyYY/track-speed-android/releases/latest) 下载 APK。将手机竖直固定在支架上，屏幕朝车尾，在封闭场地停车时点 **开始测试** 并允许精确定位。测试过程中可以切换应用；回到主界面点 **结束测试**，或使用持续记录通知里的结束按钮保存。
 
 - 仪表盘的 **0–100 最快** 显示本次测试中从静止加速至 100 km/h 的最短用时，完成第一次前显示“—”。停车再次起步后，只有更快的有效成绩才会更新这一栏。仪表盘同时显示实时速度、纵横向 G 值、0–200 用时、总距离和最高时速。
-- 速度上穿 50、100、200 km/h 时分别只读“五十”“一百”“二百”。降到相应门槛以下 5 km/h 后，再次上穿会重新播报。一次 GPS 跳变跨过多个门槛时按顺序播报。
+- 速度上穿 50、100、200 km/h 时，按当前选择的语言播报对应的数字。降到相应门槛以下 5 km/h 后，再次上穿会重新播报。一次 GPS 跳变跨过多个门槛时按顺序播报。
 - 达到设定距离、达到 200 km/h 或停车后，记录会继续。GPS 中断期间的距离留空；恢复后继续同一次测试。
 - 从左侧滑开菜单，或点左上角的菜单按钮，进入 **历史记录与对比**、**成绩与导出** 或 **测试设置**。开始和结束共用底部的大按钮。
 - 成绩页提供 0–100 km/h、0–60 mph、80–120 km/h、100–200 km/h、制动、定距分段、尾速和自定义区间。可查看速度曲线、G 值、相对轨迹，对比历史速度曲线，或导出带时间戳的 GPS 和惯性传感器 CSV。

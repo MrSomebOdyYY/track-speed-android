@@ -27,7 +27,7 @@ class Chart extends View{
             if(!app.active || app.reviewing){f=0;r=0;double max=-1;for(double[] p:s.imu){double mag=Math.hypot(p[1],p[2]);if(mag>max){max=mag;f=p[1];r=p[2];}}}
             double scale=Math.max(1,Math.hypot(f,r));pen.setColor(MINT);
             if(app.active && !app.reviewing?app.motion!=null && app.motion.ready:!s.imu.isEmpty())c.drawCircle(cx+(float)(radius*r/scale),cy-(float)(radius*f/scale),d(4),pen);
-            text(c,app.active?"实时":"峰值",left,cy);text(c,"1 g",cx+radius+d(4),cy);
+            text(c,app.getString(app.active && !app.reviewing ? R.string.chart_live : R.string.chart_peak),left,cy);text(c,"1 g",cx+radius+d(4),cy);
             top=cy+radius+d(17);
         }
         List<double[]> pts=g?s.imu:s.gps;
@@ -46,7 +46,7 @@ class Chart extends View{
         if(!other.isEmpty())line(c,other,1,GOLD,left,right,top,bottom,xmax,ymin,ymax);
         line(c,pts,1,MINT,left,right,top,bottom,xmax,ymin,ymax);
         if(g)line(c,pts,2,GOLD,left,right,top,bottom,xmax,ymin,ymax);
-        if(pts.isEmpty())text(c,g?"暂无 G 值采样":"等待起步",left+d(6),top+d(18));
+        if(pts.isEmpty())text(c,app.getString(g ? R.string.chart_no_g : R.string.chart_wait),left+d(6),top+d(18));
     }
     void line(Canvas c,List<double[]> list,int k,int color,float l,float r,float t,float b,double duration,double min,double max){
         Path path=new Path();boolean first=true;double prev=-1;
@@ -59,12 +59,12 @@ class Chart extends View{
         double xmin=0,xmax=0,ymin=0,ymax=0;boolean any=false;
         for(double[] p:s.gps)if(p.length>=4 && Double.isFinite(p[2])){
             any=true;xmin=Math.min(xmin,p[2]);xmax=Math.max(xmax,p[2]);ymin=Math.min(ymin,p[3]);ymax=Math.max(ymax,p[3]);}
-        if(!any){text(c,"暂无轨迹",l,t+d(20));return;}
+        if(!any){text(c,app.getString(R.string.chart_no_route),l,t+d(20));return;}
         double scale=Math.min((r-l)/Math.max(1,xmax-xmin),(b-t)/Math.max(1,ymax-ymin));
         Path path=new Path();boolean first=true;double prev=-1;
         for(double[] p:s.gps)if(p.length>=4 && Double.isFinite(p[2])){
             float x=(r+l)/2+(float)((p[2]-(xmax+xmin)/2)*scale),y=(t+b)/2-(float)((p[3]-(ymax+ymin)/2)*scale);
             if(first){path.moveTo(x,y);pen.setColor(GOLD);c.drawCircle(x,y,d(3),pen);}else if(p[0]-prev>2.5)path.moveTo(x,y);else path.lineTo(x,y);first=false;prev=p[0];}
-        stroke(c,path,MINT);text(c,"北 ↑    起点 ●",l,b+d(18));
+        stroke(c,path,MINT);text(c,app.getString(R.string.chart_north),l,b+d(18));
     }
 }
